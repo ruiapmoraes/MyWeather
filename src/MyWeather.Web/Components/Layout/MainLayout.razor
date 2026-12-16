@@ -11,10 +11,20 @@
 <div class="mw-shell">
     <header class="mw-header">
         <div class="container-fluid px-3 px-lg-4 d-flex align-items-center justify-content-between">
-            <a href="/" class="mw-brand text-decoration-none d-flex align-items-center gap-2">
-                <span class="mw-brand-icon" aria-hidden="true">🌤️</span>
-                <span class="fw-bold tracking-tight">MyWeather</span>
-            </a>
+            <div class="d-flex align-items-center gap-3">
+                <a href="/" class="mw-brand text-decoration-none d-flex align-items-center gap-2">
+                    <span class="mw-brand-icon" aria-hidden="true">🌤️</span>
+                    <span class="fw-bold tracking-tight">MyWeather</span>
+                </a>
+                <nav class="d-flex align-items-center gap-1" aria-label="Main navigation">
+                    <NavLink href="/" Match="NavLinkMatch.All" class="mw-nav-link">
+                        🗺️ @L["NavMap"]
+                    </NavLink>
+                    <NavLink href="/explore" class="mw-nav-link">
+                        🌍 @L["NavExplore"]
+                    </NavLink>
+                </nav>
+            </div>
             <div class="d-flex align-items-center gap-2">
                 <div class="btn-group btn-group-sm" role="group" aria-label="Language switcher">
                     <a href="/culture/set?culture=pt-BR&redirectUri=/"

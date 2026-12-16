@@ -1,0 +1,320 @@
+@page "/explore"
+@rendermode InteractiveServer
+@using System.Globalization
+@using Microsoft.Extensions.Localization
+@using MyWeather.Web.Models
+@using MyWeather.Web.Resources
+@using MyWeather.Web.Services
+@inject WeatherApiService WeatherApi
+@inject MapJsInterop MapJs
+@inject IStringLocalizer<SharedResources> L
+@implements IAsyncDisposable
+
+<PageTitle>@L["ExplorePageTitle"]</PageTitle>
+
+<div class="row align-items-center mb-3 g-3">
+    <div class="col-lg-6">
+        <h4 class="mb-1 fw-bold">🌍 @L["ExploreTitle"]</h4>
+        <p class="mb-0 text-muted small">@L["ExploreSubtitle"]</p>
+    </div>
+    <div class="col-lg-6 d-flex flex-wrap justify-content-lg-end align-items-center gap-2">
+        <div class="btn-group btn-group-sm" role="group" aria-label="Carousel navigation">
+            <button type="button" class="btn btn-outline-secondary" @onclick="PreviousSpotAsync" disabled="@_isLoadingForecast">
+                ⏮ @L["PreviousSpot"]
+            </button>
+            <span class="btn btn-light disabled fw-semibold">
+                @($"{_currentIndex + 1} / {_spots.Count}")
+            </span>
+            <button type="button" class="btn btn-outline-secondary" @onclick="NextSpotAsync" disabled="@_isLoadingForecast">
+                @L["NextSpot"] ⏭
+            </button>
+        </div>
+
+        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold" @onclick="PickRandomSpotAsync" disabled="@_isLoadingForecast">
+            🎲 @L["RandomSpot"]
+        </button>
+
+        <button type="button"
+                class="btn btn-sm @(_isAutoPlaying ? "btn-warning" : "btn-outline-primary") rounded-pill px-3 fw-semibold"
+                @onclick="ToggleAutoPlayAsync">
+            @(_isAutoPlaying ? $"⏸ {L["PauseCarousel"]}" : $"▶ {L["StartCarousel"]}")
+        </button>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(_errorMessage))
+{
+    <div class="alert alert-warning py-2 rounded-3" role="alert">
+        @_errorMessage
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="mw-card p-2 h-100">
+            <div id="explore-map" style="height: 500px; width: 100%;"></div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="mw-card p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <h5 class="mb-1 fw-bold">📍 @_selectedLabel</h5>
+                    @if (_forecast is not null)
+                    {
+                        <div class="d-flex flex-wrap gap-2 mt-1">
+                            <span class="mw-location-pill">@($"Lat {_forecast.Latitude:F2} • Lon {_forecast.Longitude:F2}")</span>
+                            <span class="mw-location-pill">@($"{L["TimezoneLabel"]}: {_forecast.Timezone}")</span>
+                        </div>
+                    }
+                </div>
+                @if (_isLoadingForecast)
+                {
+                    <div class="spinner-border spinner-border-sm text-primary mt-1" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @if (_forecast is not null)
+        {
+            <WeeklyForecastChart Days="_forecast.Days" />
+
+            <div class="row row-cols-2 row-cols-sm-4 row-cols-xl-7 g-2">
+                @for (var i = 0; i < _forecast.Days.Count; i++)
+                {
+                    var day = _forecast.Days[i];
+                    var cardClass = i == 0 ? "mw-day-card mw-day-card-today h-100 text-center p-2" : "mw-day-card h-100 text-center p-2";
+                    <div class="col">
+                        <div class="@cardClass">
+                            <div class="fw-semibold small text-uppercase text-muted">
+                                @(i == 0 ? L["Today"].Value : day.Date.ToString("ddd", CultureInfo.CurrentUICulture))
+                            </div>
+                            <div class="small text-muted mb-1">
+                                @day.Date.ToString("dd/MM", CultureInfo.InvariantCulture)
+                            </div>
+                            <div class="fs-4 my-1" title="@day.WeatherDescription">
+                                @GetWeatherEmoji(day.WeatherCode)
+                            </div>
+                            <div class="fw-bold small" style="color:#ea580c;">@($"{day.TempMaxC:F1}°")</div>
+                            <div class="small" style="color:#0284c7;">@($"{day.TempMinC:F1}°")</div>
+                            <div class="text-muted mt-1" style="font-size: 0.72rem;">
+                                💧 @($"{day.PrecipitationProbabilityPercent}%")
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else if (!_isLoadingForecast)
+        {
+            <div class="mw-card p-4 text-center text-muted">
+                @L["EmptyState"]
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private sealed record WorldSpot(string LabelPt, string LabelEn, double Latitude, double Longitude);
+
+    private static readonly IReadOnlyList<WorldSpot> CuratedSpots =
+    [
+        new("Parque Nacional da Tijuca, Rio de Janeiro", "Tijuca National Park, Rio de Janeiro", -22.9519, -43.2847),
+        new("Reykjavík, Islândia", "Reykjavík, Iceland", 64.1466, -21.9426),
+        new("Tóquio, Japão", "Tokyo, Japan", 35.6762, 139.6503),
+        new("Parque Nacional Banff, Canadá", "Banff National Park, Canada", 51.4968, -115.9281),
+        new("Machu Picchu, Peru", "Machu Picchu, Peru", -13.1631, -72.5450),
+        new("Ushuaia, Terra do Fogo - Argentina", "Ushuaia, Tierra del Fuego - Argentina", -54.8019, -68.3030),
+        new("Fernando de Noronha, Brasil", "Fernando de Noronha, Brazil", -3.8549, -32.4233),
+        new("Zermatt, Alpes Suíços", "Zermatt, Swiss Alps", 46.0207, 7.7491),
+        new("Cairo, Egito", "Cairo, Egypt", 30.0444, 31.2357),
+        new("Sydney, Austrália", "Sydney, Australia", -33.8688, 151.2093),
+        new("Parque Nacional Serengeti, Tanzânia", "Serengeti National Park, Tanzania", -2.3333, 34.8333),
+        new("Lisboa, Portugal", "Lisbon, Portugal", 38.7223, -9.1393),
+        new("Nova Iorque, EUA", "New York, USA", 40.7128, -74.0060),
+        new("Queenstown, Nova Zelândia", "Queenstown, New Zealand", -45.0312, 168.6626)
+    ];
+
+    private List<WorldSpot> _spots = [];
+    private int _currentIndex;
+    private string _selectedLabel = string.Empty;
+    private string? _errorMessage;
+    private bool _isLoadingForecast;
+    private bool _mapInitialized;
+    private bool _isAutoPlaying;
+
+    private WeeklyForecastViewModel? _forecast;
+    private DotNetObjectReference<object>? _dotNetRef;
+    private CancellationTokenSource? _carouselCts;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _spots = CuratedSpots.OrderBy(_ => Random.Shared.Next()).ToList();
+        _currentIndex = 0;
+        await LoadSpotAsync(_spots[_currentIndex], moveMap: false);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !_mapInitialized)
+        {
+            _mapInitialized = true;
+            _dotNetRef = DotNetObjectReference.Create<object>(this);
+            var initial = _spots[_currentIndex];
+            await MapJs.InitializeAsync("explore-map", initial.Latitude, initial.Longitude, _selectedLabel, L["IdentifyingLocation"], _dotNetRef);
+        }
+    }
+
+    [JSInvokable]
+    public async Task OnMapClicked(double latitude, double longitude)
+    {
+        StopAutoPlay();
+        var fallbackLabel = $"{L["LocalPrefix"]} ({latitude:F2}, {longitude:F2})";
+        _selectedLabel = fallbackLabel;
+
+        try
+        {
+            _isLoadingForecast = true;
+            var cityTask = WeatherApi.ReverseGeocodeAsync(latitude, longitude);
+            var forecastTask = WeatherApi.GetWeeklyForecastAsync(latitude, longitude);
+            await Task.WhenAll(cityTask, forecastTask);
+
+            var city = await cityTask;
+            _forecast = await forecastTask;
+            if (city is not null)
+            {
+                _selectedLabel = string.IsNullOrWhiteSpace(city.PlaceType)
+                    ? city.DisplayName
+                    : $"{city.DisplayName} ({city.PlaceType})";
+            }
+
+            await MapJs.UpdatePopupAsync(_selectedLabel);
+        }
+        catch (Exception)
+        {
+            _errorMessage = L["ForecastApiError"];
+        }
+        finally
+        {
+            _isLoadingForecast = false;
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task PreviousSpotAsync()
+    {
+        _currentIndex = (_currentIndex - 1 + _spots.Count) % _spots.Count;
+        await LoadSpotAsync(_spots[_currentIndex], moveMap: true);
+    }
+
+    private async Task NextSpotAsync()
+    {
+        _currentIndex = (_currentIndex + 1) % _spots.Count;
+        await LoadSpotAsync(_spots[_currentIndex], moveMap: true);
+    }
+
+    private async Task PickRandomSpotAsync()
+    {
+        if (_spots.Count <= 1) return;
+
+        int nextIndex;
+        do
+        {
+            nextIndex = Random.Shared.Next(_spots.Count);
+        } while (nextIndex == _currentIndex);
+
+        _currentIndex = nextIndex;
+        await LoadSpotAsync(_spots[_currentIndex], moveMap: true);
+    }
+
+    private Task ToggleAutoPlayAsync()
+    {
+        if (_isAutoPlaying)
+        {
+            StopAutoPlay();
+            return Task.CompletedTask;
+        }
+
+        _isAutoPlaying = true;
+        _carouselCts = new CancellationTokenSource();
+        _ = RunCarouselLoopAsync(_carouselCts.Token);
+        return Task.CompletedTask;
+    }
+
+    private async Task RunCarouselLoopAsync(CancellationToken token)
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(10));
+            while (await timer.WaitForNextTickAsync(token))
+            {
+                await InvokeAsync(async () =>
+                {
+                    await NextSpotAsync();
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private void StopAutoPlay()
+    {
+        _isAutoPlaying = false;
+        _carouselCts?.Cancel();
+        _carouselCts?.Dispose();
+        _carouselCts = null;
+    }
+
+    private async Task LoadSpotAsync(WorldSpot spot, bool moveMap)
+    {
+        _errorMessage = null;
+        var isEnglish = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("en", StringComparison.OrdinalIgnoreCase);
+        _selectedLabel = isEnglish ? spot.LabelEn : spot.LabelPt;
+
+        if (moveMap && _mapInitialized)
+        {
+            await MapJs.SetLocationAsync(spot.Latitude, spot.Longitude, _selectedLabel);
+        }
+
+        try
+        {
+            _isLoadingForecast = true;
+            _forecast = await WeatherApi.GetWeeklyForecastAsync(spot.Latitude, spot.Longitude);
+        }
+        catch (Exception)
+        {
+            _errorMessage = L["ForecastApiError"];
+        }
+        finally
+        {
+            _isLoadingForecast = false;
+        }
+    }
+
+    private static string GetWeatherEmoji(int code) => code switch
+    {
+        0 => "☀️",
+        1 or 2 => "⛅",
+        3 => "☁️",
+        45 or 48 => "🌫️",
+        51 or 53 or 55 or 56 or 57 => "🌦️",
+        61 or 63 or 65 or 66 or 67 or 80 or 81 or 82 => "🌧️",
+        71 or 73 or 75 or 77 or 85 or 86 => "❄️",
+        95 or 96 or 99 => "⛈️",
+        _ => "🌡️"
+    };
+
+    public async ValueTask DisposeAsync()
+    {
+        StopAutoPlay();
+        _dotNetRef?.Dispose();
+        await MapJs.DisposeAsync();
+    }
+}

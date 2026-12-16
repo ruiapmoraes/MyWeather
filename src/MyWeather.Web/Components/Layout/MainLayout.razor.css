@@ -28,6 +28,26 @@
     line-height: 1;
 }
 
+.mw-nav-link {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mw-nav-link:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.mw-nav-link.active {
+    color: #ffffff;
+    background: rgba(56, 189, 248, 0.25);
+}
+
 .mw-badge {
     font-size: 0.72rem;
     font-weight: 600;

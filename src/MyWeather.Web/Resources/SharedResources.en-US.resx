@@ -31,4 +31,14 @@
   <data name="IdentifyingLocation" xml:space="preserve"><value>Identifying location...</value></data>
   <data name="UnexpectedError" xml:space="preserve"><value>An unexpected error has occurred.</value></data>
   <data name="Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="NavMap" xml:space="preserve"><value>Map</value></data>
+  <data name="NavExplore" xml:space="preserve"><value>Explore</value></data>
+  <data name="ExplorePageTitle" xml:space="preserve"><value>MyWeather - Explore Carousel</value></data>
+  <data name="ExploreTitle" xml:space="preserve"><value>Explore Random Spots</value></data>
+  <data name="ExploreSubtitle" xml:space="preserve"><value>Cycle through random locations around the globe in a carousel and view each 7-day forecast.</value></data>
+  <data name="RandomSpot" xml:space="preserve"><value>Random Spot</value></data>
+  <data name="PreviousSpot" xml:space="preserve"><value>Previous</value></data>
+  <data name="NextSpot" xml:space="preserve"><value>Next</value></data>
+  <data name="StartCarousel" xml:space="preserve"><value>Auto Carousel</value></data>
+  <data name="PauseCarousel" xml:space="preserve"><value>Pause Carousel</value></data>
 </root>
