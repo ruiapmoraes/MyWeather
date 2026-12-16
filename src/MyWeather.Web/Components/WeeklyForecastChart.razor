@@ -1,0 +1,79 @@
+@using System.Globalization
+@using Microsoft.Extensions.Localization
+@using MyWeather.Web.Models
+@using MyWeather.Web.Resources
+@inject IStringLocalizer<SharedResources> L
+
+@if (Days.Count > 0)
+{
+    var minTemp = Days.Min(d => d.TempMinC) - 2;
+    var maxTemp = Days.Max(d => d.TempMaxC) + 2;
+    var range = Math.Max(1.0, maxTemp - minTemp);
+
+    const double width = 640;
+    const double height = 200;
+    const double padLeft = 38;
+    const double padRight = 24;
+    const double padTop = 24;
+    const double padBottom = 34;
+
+    var plotWidth = width - padLeft - padRight;
+    var plotHeight = height - padTop - padBottom;
+    var stepX = Days.Count > 1 ? plotWidth / (Days.Count - 1) : 0;
+
+    string ToY(double temp) => (padTop + plotHeight - ((temp - minTemp) / range) * plotHeight)
+        .ToString("F1", CultureInfo.InvariantCulture);
+
+    string ToX(int index) => (padLeft + index * stepX)
+        .ToString("F1", CultureInfo.InvariantCulture);
+
+    var maxPoints = string.Join(" ", Days.Select((d, i) => $"{ToX(i)},{ToY(d.TempMaxC)}"));
+    var minPoints = string.Join(" ", Days.Select((d, i) => $"{ToX(i)},{ToY(d.TempMinC)}"));
+
+    <div class="mw-card p-3 mb-3">
+        <div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="card-title mb-0 fw-semibold">@L["ChartTitle"]</h6>
+                <div class="small text-muted">
+                    <span class="me-3"><span style="color:#ea580c;">●</span> @L["MaxLabel"]</span>
+                    <span><span style="color:#0284c7;">●</span> @L["MinLabel"]</span>
+                </div>
+            </div>
+
+            <svg viewBox="0 0 640 200" class="w-100" style="max-height:220px;" role="img" aria-label="Gráfico semanal de temperaturas">
+                <line x1="@padLeft" y1="@padTop" x2="@padLeft" y2="@(height - padBottom)" stroke="#e5e7eb" stroke-width="1" />
+                <line x1="@padLeft" y1="@(height - padBottom)" x2="@(width - padRight)" y2="@(height - padBottom)" stroke="#e5e7eb" stroke-width="1" />
+
+                <polyline fill="none" stroke="#ea580c" stroke-width="2.5" points="@maxPoints" />
+                <polyline fill="none" stroke="#0284c7" stroke-width="2.5" points="@minPoints" />
+
+                @for (var i = 0; i < Days.Count; i++)
+                {
+                    var day = Days[i];
+                    var cx = ToX(i);
+                    var cyMax = ToY(day.TempMaxC);
+                    var cyMin = ToY(day.TempMinC);
+                    var labelYMax = (double.Parse(cyMax, CultureInfo.InvariantCulture) - 8).ToString("F1", CultureInfo.InvariantCulture);
+                    var labelYMin = (double.Parse(cyMin, CultureInfo.InvariantCulture) + 15).ToString("F1", CultureInfo.InvariantCulture);
+                    var dateLabel = day.Date.ToString("dd/MM", CultureInfo.InvariantCulture);
+
+                    <circle cx="@cx" cy="@cyMax" r="4" fill="#ea580c" />
+                    @SvgText(cx, labelYMax, "#c2410c", "600", $"{day.TempMaxC:F0}°")
+
+                    <circle cx="@cx" cy="@cyMin" r="4" fill="#0284c7" />
+                    @SvgText(cx, labelYMin, "#0369a1", "600", $"{day.TempMinC:F0}°")
+
+                    @SvgText(cx, (height - 10).ToString("F1", CultureInfo.InvariantCulture), "#6b7280", "400", dateLabel)
+                }
+            </svg>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<DailyForecastViewModel> Days { get; set; } = [];
+
+    private static MarkupString SvgText(string x, string y, string fill, string weight, string content) =>
+        new($"<text x=\"{x}\" y=\"{y}\" text-anchor=\"middle\" font-size=\"11\" fill=\"{fill}\" font-weight=\"{weight}\">{System.Net.WebUtility.HtmlEncode(content)}</text>");
+}

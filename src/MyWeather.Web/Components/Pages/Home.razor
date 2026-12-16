@@ -1,0 +1,299 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using System.Globalization
+@using Microsoft.Extensions.Localization
+@using MyWeather.Web.Models
+@using MyWeather.Web.Resources
+@using MyWeather.Web.Services
+@inject WeatherApiService WeatherApi
+@inject MapJsInterop MapJs
+@inject IStringLocalizer<SharedResources> L
+@implements IAsyncDisposable
+
+<PageTitle>@L["PageTitle"]</PageTitle>
+
+<div class="row align-items-center mb-3 g-3">
+    <div class="col-lg-6">
+        <h4 class="mb-1 fw-bold">@L["HeroTitle"]</h4>
+        <p class="mb-0 text-muted small">@L["HeroSubtitle"]</p>
+    </div>
+    <div class="col-lg-6">
+        <div class="position-relative">
+            <div class="input-group mw-search-group shadow-sm rounded-pill">
+                <input type="text"
+                       class="form-control"
+                       placeholder="@L["SearchPlaceholder"]"
+                       @bind="_searchQuery"
+                       @bind:event="oninput"
+                       @onkeydown="HandleSearchKeyDown" />
+                <button class="btn btn-primary" type="button" @onclick="SearchCitiesAsync" disabled="@_isSearching">
+                    @(_isSearching ? L["SearchingButton"] : L["SearchButton"])
+                </button>
+            </div>
+
+            @if (_cityResults.Count > 0)
+            {
+                <div class="list-group position-absolute w-100 shadow mt-2 mw-search-dropdown">
+                    @foreach (var city in _cityResults)
+                    {
+                        <button type="button"
+                                class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-2"
+                                @onclick="() => SelectCityAsync(city)">
+                            <div>
+                                <span class="fw-medium">@city.DisplayName</span>
+                                @if (!string.IsNullOrWhiteSpace(city.PlaceType))
+                                {
+                                    <span class="badge rounded-pill text-bg-light border ms-2">@city.PlaceType</span>
+                                }
+                            </div>
+                            <small class="text-muted text-nowrap">@($"{city.Latitude:F2}, {city.Longitude:F2}")</small>
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(_errorMessage))
+{
+    <div class="alert alert-warning py-2 rounded-3" role="alert">
+        @_errorMessage
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="mw-card p-2 h-100">
+            <div id="weather-map" style="height: 500px; width: 100%;"></div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="mw-card p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <h5 class="mb-1 fw-bold">📍 @_selectedLabel</h5>
+                    @if (_forecast is not null)
+                    {
+                        <div class="d-flex flex-wrap gap-2 mt-1">
+                            <span class="mw-location-pill">@($"Lat {_forecast.Latitude:F2} • Lon {_forecast.Longitude:F2}")</span>
+                            <span class="mw-location-pill">@($"{L["TimezoneLabel"]}: {_forecast.Timezone}")</span>
+                        </div>
+                    }
+                </div>
+                @if (_isLoadingForecast)
+                {
+                    <div class="spinner-border spinner-border-sm text-primary mt-1" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @if (_forecast is not null)
+        {
+            <WeeklyForecastChart Days="_forecast.Days" />
+
+            <div class="row row-cols-2 row-cols-sm-4 row-cols-xl-7 g-2">
+                @for (var i = 0; i < _forecast.Days.Count; i++)
+                {
+                    var day = _forecast.Days[i];
+                    var cardClass = i == 0 ? "mw-day-card mw-day-card-today h-100 text-center p-2" : "mw-day-card h-100 text-center p-2";
+                    <div class="col">
+                        <div class="@cardClass">
+                            <div class="fw-semibold small text-uppercase text-muted">
+                                @(i == 0 ? L["Today"].Value : day.Date.ToString("ddd", CultureInfo.CurrentUICulture))
+                            </div>
+                            <div class="small text-muted mb-1">
+                                @day.Date.ToString("dd/MM", CultureInfo.InvariantCulture)
+                            </div>
+                            <div class="fs-4 my-1" title="@day.WeatherDescription">
+                                @GetWeatherEmoji(day.WeatherCode)
+                            </div>
+                            <div class="fw-bold small" style="color:#ea580c;">@($"{day.TempMaxC:F1}°")</div>
+                            <div class="small" style="color:#0284c7;">@($"{day.TempMinC:F1}°")</div>
+                            <div class="text-muted mt-1" style="font-size: 0.72rem;">
+                                💧 @($"{day.PrecipitationProbabilityPercent}%")
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else if (!_isLoadingForecast)
+        {
+            <div class="mw-card p-4 text-center text-muted">
+                @L["EmptyState"]
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private const double DefaultLat = -23.5505;
+    private const double DefaultLon = -46.6333;
+
+    private string _searchQuery = string.Empty;
+    private string _selectedLabel = "São Paulo, Brasil";
+    private string? _errorMessage;
+    private bool _isSearching;
+    private bool _isLoadingForecast;
+    private bool _mapInitialized;
+
+    private IReadOnlyList<CityViewModel> _cityResults = [];
+    private WeeklyForecastViewModel? _forecast;
+    private DotNetObjectReference<object>? _dotNetRef;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("en", StringComparison.OrdinalIgnoreCase))
+        {
+            _selectedLabel = "São Paulo, Brazil";
+        }
+
+        await LoadForecastAsync(DefaultLat, DefaultLon, _selectedLabel);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !_mapInitialized)
+        {
+            _mapInitialized = true;
+            _dotNetRef = DotNetObjectReference.Create<object>(this);
+            await MapJs.InitializeAsync("weather-map", DefaultLat, DefaultLon, _selectedLabel, L["IdentifyingLocation"], _dotNetRef);
+        }
+    }
+
+    [JSInvokable]
+    public async Task OnMapClicked(double latitude, double longitude)
+    {
+        _cityResults = [];
+        var fallbackLabel = $"{L["LocalPrefix"]} ({latitude:F2}, {longitude:F2})";
+
+        var cityTask = TryResolveCityLabelAsync(latitude, longitude);
+        var forecastTask = LoadForecastAsync(latitude, longitude, fallbackLabel);
+
+        await Task.WhenAll(cityTask, forecastTask);
+
+        var resolvedLabel = await cityTask;
+        if (!string.IsNullOrWhiteSpace(resolvedLabel))
+        {
+            _selectedLabel = resolvedLabel;
+            await MapJs.UpdatePopupAsync(resolvedLabel);
+        }
+        else
+        {
+            await MapJs.UpdatePopupAsync(fallbackLabel);
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task<string?> TryResolveCityLabelAsync(double latitude, double longitude)
+    {
+        try
+        {
+            var city = await WeatherApi.ReverseGeocodeAsync(latitude, longitude);
+            if (city is null)
+            {
+                return null;
+            }
+
+            return string.IsNullOrWhiteSpace(city.PlaceType)
+                ? city.DisplayName
+                : $"{city.DisplayName} ({city.PlaceType})";
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private async Task HandleSearchKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await SearchCitiesAsync();
+        }
+    }
+
+    private async Task SearchCitiesAsync()
+    {
+        _errorMessage = null;
+        if (string.IsNullOrWhiteSpace(_searchQuery) || _searchQuery.Trim().Length < 2)
+        {
+            _cityResults = [];
+            return;
+        }
+
+        try
+        {
+            _isSearching = true;
+            _cityResults = await WeatherApi.SearchCitiesAsync(_searchQuery);
+            if (_cityResults.Count == 0)
+            {
+                _errorMessage = L["NoCitiesFound"];
+            }
+        }
+        catch (Exception)
+        {
+            _errorMessage = L["CityApiError"];
+        }
+        finally
+        {
+            _isSearching = false;
+        }
+    }
+
+    private async Task SelectCityAsync(CityViewModel city)
+    {
+        _cityResults = [];
+        _searchQuery = city.DisplayName;
+        var label = string.IsNullOrWhiteSpace(city.PlaceType)
+            ? city.DisplayName
+            : $"{city.DisplayName} ({city.PlaceType})";
+
+        await MapJs.SetLocationAsync(city.Latitude, city.Longitude, label);
+        await LoadForecastAsync(city.Latitude, city.Longitude, label);
+    }
+
+    private async Task LoadForecastAsync(double latitude, double longitude, string label)
+    {
+        _errorMessage = null;
+        _selectedLabel = label;
+
+        try
+        {
+            _isLoadingForecast = true;
+            _forecast = await WeatherApi.GetWeeklyForecastAsync(latitude, longitude);
+        }
+        catch (Exception)
+        {
+            _errorMessage = L["ForecastApiError"];
+        }
+        finally
+        {
+            _isLoadingForecast = false;
+        }
+    }
+
+    private static string GetWeatherEmoji(int code) => code switch
+    {
+        0 => "☀️",
+        1 or 2 => "⛅",
+        3 => "☁️",
+        45 or 48 => "🌫️",
+        51 or 53 or 55 or 56 or 57 => "🌦️",
+        61 or 63 or 65 or 66 or 67 or 80 or 81 or 82 => "🌧️",
+        71 or 73 or 75 or 77 or 85 or 86 => "❄️",
+        95 or 96 or 99 => "⛈️",
+        _ => "🌡️"
+    };
+
+    public async ValueTask DisposeAsync()
+    {
+        _dotNetRef?.Dispose();
+        await MapJs.DisposeAsync();
+    }
+}

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve"><value>MyWeather - Previsão Semanal no Mapa</value></data>
+  <data name="HeroTitle" xml:space="preserve"><value>Projeção Climática Semanal</value></data>
+  <data name="HeroSubtitle" xml:space="preserve"><value>Clique em qualquer ponto do mapa ou busque uma cidade ou parque para consultar os próximos 7 dias.</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Buscar cidade, distrito ou parque (ex: São Paulo, Lisboa, Ibirapuera)...</value></data>
+  <data name="SearchButton" xml:space="preserve"><value>Buscar</value></data>
+  <data name="SearchingButton" xml:space="preserve"><value>Buscando...</value></data>
+  <data name="NoCitiesFound" xml:space="preserve"><value>Nenhum local encontrado para essa busca.</value></data>
+  <data name="CityApiError" xml:space="preserve"><value>Não foi possível consultar a API de localidades. Verifique se MyWeather.Api está em execução.</value></data>
+  <data name="ForecastApiError" xml:space="preserve"><value>Não foi possível carregar a previsão. Verifique se MyWeather.Api está em execução.</value></data>
+  <data name="TimezoneLabel" xml:space="preserve"><value>Fuso</value></data>
+  <data name="Today" xml:space="preserve"><value>Hoje</value></data>
+  <data name="EmptyState" xml:space="preserve"><value>Selecione um local ou clique em qualquer ponto do mapa para visualizar a previsão.</value></data>
+  <data name="ChartTitle" xml:space="preserve"><value>Curva de Temperatura (7 dias)</value></data>
+  <data name="MaxLabel" xml:space="preserve"><value>Máxima (°C)</value></data>
+  <data name="MinLabel" xml:space="preserve"><value>Mínima (°C)</value></data>
+  <data name="LocalPrefix" xml:space="preserve"><value>Local</value></data>
+  <data name="IdentifyingLocation" xml:space="preserve"><value>Identificando local...</value></data>
+  <data name="UnexpectedError" xml:space="preserve"><value>Ocorreu um erro inesperado.</value></data>
+  <data name="Reload" xml:space="preserve"><value>Recarregar</value></data>
+</root>

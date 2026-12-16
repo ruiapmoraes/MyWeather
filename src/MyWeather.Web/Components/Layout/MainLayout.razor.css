@@ -1,0 +1,91 @@
+.mw-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--mw-bg);
+}
+
+.mw-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    color: #f8fafc;
+    height: 3.75rem;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.14);
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+.mw-brand {
+    color: #ffffff;
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+}
+
+.mw-brand-icon {
+    font-size: 1.35rem;
+    line-height: 1;
+}
+
+.mw-badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.2);
+    color: #bae6fd;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.mw-badge-muted {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+.mw-main {
+    flex: 1;
+}
+
+.mw-footer {
+    border-top: 1px solid var(--mw-border);
+    background-color: var(--mw-surface);
+    color: var(--mw-muted);
+    padding: 0.75rem 0;
+    position: sticky;
+    bottom: 0;
+    z-index: 1030;
+    box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
+}
+
+.mw-footer-link {
+    color: var(--mw-text);
+    font-weight: 500;
+}
+
+.mw-footer-link:hover {
+    color: var(--mw-accent);
+}
+
+#blazor-error-ui {
+    color-scheme: light only;
+    background: #fef3c7;
+    color: #92400e;
+    bottom: 0;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
+    box-sizing: border-box;
+    display: none;
+    left: 0;
+    padding: 0.65rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.55rem;
+    }

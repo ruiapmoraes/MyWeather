@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve"><value>MyWeather - 7-Day Map Forecast</value></data>
+  <data name="HeroTitle" xml:space="preserve"><value>7-Day Weather Forecast</value></data>
+  <data name="HeroSubtitle" xml:space="preserve"><value>Click anywhere on the map or search for a city or park to view the 7-day temperature projection.</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Search city, district, or park (e.g., London, Lisbon, Yosemite)...</value></data>
+  <data name="SearchButton" xml:space="preserve"><value>Search</value></data>
+  <data name="SearchingButton" xml:space="preserve"><value>Searching...</value></data>
+  <data name="NoCitiesFound" xml:space="preserve"><value>No locations found for that search.</value></data>
+  <data name="CityApiError" xml:space="preserve"><value>Could not reach the locations API. Please check if MyWeather.Api is running.</value></data>
+  <data name="ForecastApiError" xml:space="preserve"><value>Could not load the forecast. Please check if MyWeather.Api is running.</value></data>
+  <data name="TimezoneLabel" xml:space="preserve"><value>Timezone</value></data>
+  <data name="Today" xml:space="preserve"><value>Today</value></data>
+  <data name="EmptyState" xml:space="preserve"><value>Select a location or click anywhere on the map to view the forecast.</value></data>
+  <data name="ChartTitle" xml:space="preserve"><value>Temperature Curve (7 days)</value></data>
+  <data name="MaxLabel" xml:space="preserve"><value>High (°C)</value></data>
+  <data name="MinLabel" xml:space="preserve"><value>Low (°C)</value></data>
+  <data name="LocalPrefix" xml:space="preserve"><value>Location</value></data>
+  <data name="IdentifyingLocation" xml:space="preserve"><value>Identifying location...</value></data>
+  <data name="UnexpectedError" xml:space="preserve"><value>An unexpected error has occurred.</value></data>
+  <data name="Reload" xml:space="preserve"><value>Reload</value></data>
+</root>

@@ -1,0 +1,87 @@
+:root {
+    --mw-bg: #f1f5f9;
+    --mw-surface: #ffffff;
+    --mw-border: #e2e8f0;
+    --mw-text: #0f172a;
+    --mw-muted: #64748b;
+    --mw-accent: #0284c7;
+    --mw-accent-hover: #0369a1;
+}
+
+html, body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--mw-bg);
+    color: var(--mw-text);
+}
+
+.mw-card {
+    background: var(--mw-surface);
+    border: 1px solid var(--mw-border);
+    border-radius: 1rem;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.mw-search-group .form-control {
+    border-radius: 999px 0 0 999px;
+    border: 1px solid var(--mw-border);
+    padding-left: 1.15rem;
+    background-color: var(--mw-surface);
+}
+
+.mw-search-group .form-control:focus {
+    border-color: var(--mw-accent);
+    box-shadow: 0 0 0 0.2rem rgba(2, 132, 199, 0.15);
+}
+
+.mw-search-group .btn-primary {
+    border-radius: 0 999px 999px 0;
+    background-color: var(--mw-accent);
+    border-color: var(--mw-accent);
+    padding-inline: 1.25rem;
+    font-weight: 600;
+}
+
+.mw-search-group .btn-primary:hover {
+    background-color: var(--mw-accent-hover);
+    border-color: var(--mw-accent-hover);
+}
+
+.mw-search-dropdown {
+    border-radius: 0.85rem;
+    overflow: hidden;
+    border: 1px solid var(--mw-border);
+    z-index: 1050;
+}
+
+.mw-day-card {
+    background: var(--mw-surface);
+    border: 1px solid var(--mw-border);
+    border-radius: 0.85rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mw-day-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+
+.mw-day-card-today {
+    background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+    border-color: #bae6fd;
+}
+
+.mw-location-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+    color: var(--mw-muted);
+    background: #e2e8f0;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+}
+
+.leaflet-container {
+    font-family: inherit;
+    border-radius: 0.75rem;
+}
