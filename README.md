@@ -16,7 +16,8 @@ A portfolio web application that displays a **7-day temperature forecast** for a
   - `MyWeather.Api` isolates external API models (`Infrastructure/OpenMeteo` and `Infrastructure/Nominatim`) from public endpoint contracts (`Models/`).
   - `MyWeather.Web` defines its own `ViewModels` and communicates with the Minimal API strictly over HTTP/JSON, with no shared project coupling.
 - **Internationalization (`pt-BR` / `en-US`):** header language switcher backed by `.resx` resources in Blazor and `Accept-Language` propagation to the Minimal API.
-- **Feature-organized Minimal API:** `CityEndpoints` and `WeatherEndpoints` with input validation (`TypedResults.ValidationProblem`), in-memory caching (`IMemoryCache`), and built-in OpenAPI.
+- **Feature-organized Minimal API:** `CityEndpoints` and `WeatherEndpoints` with input validation (`TypedResults.ValidationProblem`), in-memory caching (`IMemoryCache`), built-in **Rate Limiting** (`429 Too Many Requests`), and OpenAPI.
+- **Observability & Resilience:** OpenTelemetry distributed tracing, structured logging, custom cache/rate-limit metrics (`WeatherTelemetry`), and **Circuit Breaker + Retry** via `Microsoft.Extensions.Http.Resilience`.
 
 ## Repository Structure
 

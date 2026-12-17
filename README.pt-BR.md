@@ -16,7 +16,8 @@ Aplicação web de portfólio que exibe a projeção da temperatura para **7 dia
   - `MyWeather.Api` isola os modelos internos das APIs externas (`Infrastructure/OpenMeteo` e `Infrastructure/Nominatim`) dos contratos públicos expostos nos endpoints (`Models/`).
   - `MyWeather.Web` possui seus próprios `ViewModels` e consome a Minimal API apenas via HTTP/JSON, sem acoplamento de projeto compartilhado.
 - **Internacionalização (`pt-BR` / `en-US`):** seletor de idioma no cabeçalho integrado a `.resx` no Blazor e header `Accept-Language` na Minimal API.
-- **Minimal API organizada por recursos:** `CityEndpoints` e `WeatherEndpoints` com validação (`TypedResults.ValidationProblem`), cache em memória (`IMemoryCache`) e OpenAPI nativo.
+- **Minimal API organizada por recursos:** `CityEndpoints` e `WeatherEndpoints` com validação (`TypedResults.ValidationProblem`), cache em memória (`IMemoryCache`), **Rate Limiting** nativo (`429 Too Many Requests`) e OpenAPI.
+- **Observabilidade e Resiliência:** OpenTelemetry (tracing distribuído, logs estruturados e métricas customizadas em `WeatherTelemetry`) e **Circuit Breaker + Retry** com `Microsoft.Extensions.Http.Resilience`.
 
 ## Estrutura do Repositório
 

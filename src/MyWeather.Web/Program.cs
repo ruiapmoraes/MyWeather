@@ -1,8 +1,32 @@
 using Microsoft.AspNetCore.Localization;
 using MyWeather.Web.Components;
 using MyWeather.Web.Services;
+using OpenTelemetry;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Logging.AddOpenTelemetry(logging =>
+{
+    logging.IncludeFormattedMessage = true;
+    logging.IncludeScopes = true;
+});
+
+var otelBuilder = builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resource => resource.AddService("MyWeather.Web"))
+    .WithTracing(tracing => tracing
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation())
+    .WithMetrics(metrics => metrics
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation());
+
+if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
+{
+    otelBuilder.UseOtlpExporter();
+}
 
 builder.Services.AddLocalization();
 builder.Services.AddRazorComponents()

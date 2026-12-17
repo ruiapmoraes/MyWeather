@@ -1,12 +1,17 @@
 using System.Globalization;
 using System.Net.Http.Json;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
 using MyWeather.Api.Models;
+using MyWeather.Api.Observability;
 using MyWeather.Api.Services;
 
 namespace MyWeather.Api.Infrastructure.OpenMeteo;
 
-internal sealed class OpenMeteoClient(HttpClient httpClient, IMemoryCache cache) : IWeatherProvider
+internal sealed class OpenMeteoClient(
+    HttpClient httpClient,
+    IMemoryCache cache,
+    ILogger<OpenMeteoClient>? logger = null) : IWeatherProvider
 {
     private static readonly TimeSpan ForecastCacheDuration = TimeSpan.FromMinutes(20);
     private static readonly TimeSpan CityCacheDuration = TimeSpan.FromHours(6);
@@ -22,8 +27,13 @@ internal sealed class OpenMeteoClient(HttpClient httpClient, IMemoryCache cache)
 
         if (cache.TryGetValue(cacheKey, out IReadOnlyList<CityDto>? cached) && cached is not null)
         {
+            WeatherTelemetry.CacheHits.Add(1, new KeyValuePair<string, object?>("operation", "cities"));
+            logger?.LogInformation("City search cache hit for {Query} ({Language})", normalized, lang);
             return cached;
         }
+
+        WeatherTelemetry.CacheMisses.Add(1, new KeyValuePair<string, object?>("operation", "cities"));
+        logger?.LogInformation("City search cache miss for {Query} ({Language}), calling Open-Meteo", normalized, lang);
 
         var encodedName = Uri.EscapeDataString(name.Trim());
         var url = $"https://geocoding-api.open-meteo.com/v1/search?name={encodedName}&count={limit}&language={lang}&format=json";
@@ -78,11 +88,16 @@ internal sealed class OpenMeteoClient(HttpClient httpClient, IMemoryCache cache)
 
         if (cache.TryGetValue(cacheKey, out WeeklyForecastDto? cached) && cached is not null)
         {
+            WeatherTelemetry.CacheHits.Add(1, new KeyValuePair<string, object?>("operation", "forecast"));
+            logger?.LogInformation("Forecast cache hit for {Lat},{Lon} ({Language})", roundedLat, roundedLon, lang);
             return cached;
         }
 
-        var latStr = latitude.ToString("F4", CultureInfo.InvariantCulture);
-        var lonStr = longitude.ToString("F4", CultureInfo.InvariantCulture);
+        WeatherTelemetry.CacheMisses.Add(1, new KeyValuePair<string, object?>("operation", "forecast"));
+        logger?.LogInformation("Forecast cache miss for {Lat},{Lon} ({Language}), calling Open-Meteo", roundedLat, roundedLon, lang);
+
+        var latStr = latitude.ToString("F6", CultureInfo.InvariantCulture);
+        var lonStr = longitude.ToString("F6", CultureInfo.InvariantCulture);
         var url =
             $"https://api.open-meteo.com/v1/forecast?latitude={latStr}&longitude={lonStr}" +
             "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +

@@ -9,7 +9,8 @@ public static class CityEndpoints
     public static IEndpointRouteBuilder MapCityEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/cities")
-            .WithTags("Cities");
+            .WithTags("Cities")
+            .RequireRateLimiting("api");
 
         group.MapGet("/", SearchCitiesAsync)
             .WithName("SearchCities")

@@ -41,4 +41,6 @@
   <data name="NextSpot" xml:space="preserve"><value>Próximo</value></data>
   <data name="StartCarousel" xml:space="preserve"><value>Iniciar Carrossel</value></data>
   <data name="PauseCarousel" xml:space="preserve"><value>Pausar Carrossel</value></data>
+  <data name="SaveToCalendar" xml:space="preserve"><value>Salvar no Google Agenda</value></data>
+  <data name="CalendarDetailsFormat" xml:space="preserve"><value>Previsão: {0} | Máxima: {1:F1}°C | Mínima: {2:F1}°C | Chuva: {3}%</value></data>
 </root>

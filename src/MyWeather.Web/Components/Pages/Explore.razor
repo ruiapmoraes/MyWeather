@@ -64,7 +64,7 @@
                     @if (_forecast is not null)
                     {
                         <div class="d-flex flex-wrap gap-2 mt-1">
-                            <span class="mw-location-pill">@($"Lat {_forecast.Latitude:F2} • Lon {_forecast.Longitude:F2}")</span>
+                            <span class="mw-location-pill">@($"Lat {_forecast.Latitude:F6} • Lon {_forecast.Longitude:F6}")</span>
                             <span class="mw-location-pill">@($"{L["TimezoneLabel"]}: {_forecast.Timezone}")</span>
                         </div>
                     }
@@ -81,32 +81,7 @@
         @if (_forecast is not null)
         {
             <WeeklyForecastChart Days="_forecast.Days" />
-
-            <div class="row row-cols-2 row-cols-sm-4 row-cols-xl-7 g-2">
-                @for (var i = 0; i < _forecast.Days.Count; i++)
-                {
-                    var day = _forecast.Days[i];
-                    var cardClass = i == 0 ? "mw-day-card mw-day-card-today h-100 text-center p-2" : "mw-day-card h-100 text-center p-2";
-                    <div class="col">
-                        <div class="@cardClass">
-                            <div class="fw-semibold small text-uppercase text-muted">
-                                @(i == 0 ? L["Today"].Value : day.Date.ToString("ddd", CultureInfo.CurrentUICulture))
-                            </div>
-                            <div class="small text-muted mb-1">
-                                @day.Date.ToString("dd/MM", CultureInfo.InvariantCulture)
-                            </div>
-                            <div class="fs-4 my-1" title="@day.WeatherDescription">
-                                @GetWeatherEmoji(day.WeatherCode)
-                            </div>
-                            <div class="fw-bold small" style="color:#ea580c;">@($"{day.TempMaxC:F1}°")</div>
-                            <div class="small" style="color:#0284c7;">@($"{day.TempMinC:F1}°")</div>
-                            <div class="text-muted mt-1" style="font-size: 0.72rem;">
-                                💧 @($"{day.PrecipitationProbabilityPercent}%")
-                            </div>
-                        </div>
-                    </div>
-                }
-            </div>
+            <WeeklyForecastCards Days="_forecast.Days" LocationLabel="@_selectedLabel" />
         }
         else if (!_isLoadingForecast)
         {
@@ -172,7 +147,7 @@
     public async Task OnMapClicked(double latitude, double longitude)
     {
         StopAutoPlay();
-        var fallbackLabel = $"{L["LocalPrefix"]} ({latitude:F2}, {longitude:F2})";
+        var fallbackLabel = $"{L["LocalPrefix"]} ({latitude:F6}, {longitude:F6})";
         _selectedLabel = fallbackLabel;
 
         try
@@ -297,19 +272,6 @@
             _isLoadingForecast = false;
         }
     }
-
-    private static string GetWeatherEmoji(int code) => code switch
-    {
-        0 => "☀️",
-        1 or 2 => "⛅",
-        3 => "☁️",
-        45 or 48 => "🌫️",
-        51 or 53 or 55 or 56 or 57 => "🌦️",
-        61 or 63 or 65 or 66 or 67 or 80 or 81 or 82 => "🌧️",
-        71 or 73 or 75 or 77 or 85 or 86 => "❄️",
-        95 or 96 or 99 => "⛈️",
-        _ => "🌡️"
-    };
 
     public async ValueTask DisposeAsync()
     {
