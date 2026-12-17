@@ -31,8 +31,8 @@ public sealed class WeatherApiService(HttpClient httpClient)
         double longitude,
         CancellationToken cancellationToken = default)
     {
-        var lat = latitude.ToString("F4", CultureInfo.InvariantCulture);
-        var lon = longitude.ToString("F4", CultureInfo.InvariantCulture);
+        var lat = latitude.ToString("F6", CultureInfo.InvariantCulture);
+        var lon = longitude.ToString("F6", CultureInfo.InvariantCulture);
 
         using var request = CreateRequest($"/api/weather/forecast?lat={lat}&lon={lon}");
         using var response = await httpClient.SendAsync(request, cancellationToken);
@@ -46,8 +46,8 @@ public sealed class WeatherApiService(HttpClient httpClient)
         double longitude,
         CancellationToken cancellationToken = default)
     {
-        var lat = latitude.ToString("F4", CultureInfo.InvariantCulture);
-        var lon = longitude.ToString("F4", CultureInfo.InvariantCulture);
+        var lat = latitude.ToString("F6", CultureInfo.InvariantCulture);
+        var lon = longitude.ToString("F6", CultureInfo.InvariantCulture);
 
         using var request = CreateRequest($"/api/cities/reverse?lat={lat}&lon={lon}");
         using var response = await httpClient.SendAsync(request, cancellationToken);

@@ -1,12 +1,17 @@
 using System.Globalization;
 using System.Net.Http.Json;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
 using MyWeather.Api.Models;
+using MyWeather.Api.Observability;
 using MyWeather.Api.Services;
 
 namespace MyWeather.Api.Infrastructure.Nominatim;
 
-internal sealed class NominatimClient(HttpClient httpClient, IMemoryCache cache) : IReverseGeocodingProvider
+internal sealed class NominatimClient(
+    HttpClient httpClient,
+    IMemoryCache cache,
+    ILogger<NominatimClient>? logger = null) : IReverseGeocodingProvider
 {
     private static readonly TimeSpan CacheDuration = TimeSpan.FromHours(6);
 
@@ -26,11 +31,16 @@ internal sealed class NominatimClient(HttpClient httpClient, IMemoryCache cache)
 
         if (cache.TryGetValue(cacheKey, out CityDto? cached))
         {
+            WeatherTelemetry.CacheHits.Add(1, new KeyValuePair<string, object?>("operation", "reverse_geocode"));
+            logger?.LogInformation("Reverse geocode cache hit for {Lat},{Lon} ({Language})", roundedLat, roundedLon, lang);
             return cached;
         }
 
-        var latStr = latitude.ToString("F4", CultureInfo.InvariantCulture);
-        var lonStr = longitude.ToString("F4", CultureInfo.InvariantCulture);
+        WeatherTelemetry.CacheMisses.Add(1, new KeyValuePair<string, object?>("operation", "reverse_geocode"));
+        logger?.LogInformation("Reverse geocode cache miss for {Lat},{Lon} ({Language}), calling Nominatim", roundedLat, roundedLon, lang);
+
+        var latStr = latitude.ToString("F6", CultureInfo.InvariantCulture);
+        var lonStr = longitude.ToString("F6", CultureInfo.InvariantCulture);
         var url = $"https://nominatim.openstreetmap.org/reverse?lat={latStr}&lon={lonStr}&format=jsonv2&zoom=14&accept-language={acceptLang}";
 
         using var request = new HttpRequestMessage(HttpMethod.Get, url);

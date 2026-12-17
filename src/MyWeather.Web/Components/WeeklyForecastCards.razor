@@ -1,0 +1,84 @@
+@using System.Globalization
+@using Microsoft.Extensions.Localization
+@using MyWeather.Web.Models
+@using MyWeather.Web.Resources
+@inject IStringLocalizer<SharedResources> L
+
+<div class="row row-cols-2 row-cols-sm-4 row-cols-xl-7 g-2">
+    @for (var i = 0; i < Days.Count; i++)
+    {
+        var day = Days[i];
+        var cardClass = i == 0 ? "mw-day-card mw-day-card-today h-100 text-center p-2 d-flex flex-column justify-content-between" : "mw-day-card h-100 text-center p-2 d-flex flex-column justify-content-between";
+        <div class="col">
+            <div class="@cardClass">
+                <div>
+                    <div class="fw-semibold small text-uppercase text-muted">
+                        @(i == 0 ? L["Today"].Value : day.Date.ToString("ddd", CultureInfo.CurrentUICulture))
+                    </div>
+                    <div class="small text-muted mb-1">
+                        @day.Date.ToString("dd/MM", CultureInfo.InvariantCulture)
+                    </div>
+                    <div class="fs-4 my-1" title="@day.WeatherDescription">
+                        @GetWeatherEmoji(day.WeatherCode)
+                    </div>
+                    <div class="fw-bold small" style="color:#ea580c;">@($"{day.TempMaxC:F1}°")</div>
+                    <div class="small" style="color:#0284c7;">@($"{day.TempMinC:F1}°")</div>
+                    <div class="text-muted mt-1" style="font-size: 0.72rem;">
+                        💧 @($"{day.PrecipitationProbabilityPercent}%")
+                    </div>
+                </div>
+
+                <a href="@BuildGoogleCalendarUrl(day)"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-sm btn-outline-secondary mt-2 py-0 px-1"
+                   style="font-size: 0.7rem;"
+                   title="@L["SaveToCalendar"]">
+                    📅
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<DailyForecastViewModel> Days { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public string LocationLabel { get; set; } = string.Empty;
+
+    private string BuildGoogleCalendarUrl(DailyForecastViewModel day)
+    {
+        var emoji = GetWeatherEmoji(day.WeatherCode);
+        var title = $"{emoji} {LocationLabel} ({day.TempMaxC:F0}° / {day.TempMinC:F0}°)";
+        var startDate = day.Date.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+        var endDate = day.Date.AddDays(1).ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+        var details = string.Format(
+            CultureInfo.CurrentUICulture,
+            L["CalendarDetailsFormat"].Value,
+            day.WeatherDescription,
+            day.TempMaxC,
+            day.TempMinC,
+            day.PrecipitationProbabilityPercent);
+
+        return "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+               $"&text={Uri.EscapeDataString(title)}" +
+               $"&dates={startDate}/{endDate}" +
+               $"&details={Uri.EscapeDataString(details)}" +
+               $"&location={Uri.EscapeDataString(LocationLabel)}";
+    }
+
+    private static string GetWeatherEmoji(int code) => code switch
+    {
+        0 => "☀️",
+        1 or 2 => "⛅",
+        3 => "☁️",
+        45 or 48 => "🌫️",
+        51 or 53 or 55 or 56 or 57 => "🌦️",
+        61 or 63 or 65 or 66 or 67 or 80 or 81 or 82 => "🌧️",
+        71 or 73 or 75 or 77 or 85 or 86 => "❄️",
+        95 or 96 or 99 => "⛈️",
+        _ => "🌡️"
+    };
+}

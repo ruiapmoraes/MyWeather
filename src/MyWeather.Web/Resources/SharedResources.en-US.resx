@@ -41,4 +41,6 @@
   <data name="NextSpot" xml:space="preserve"><value>Next</value></data>
   <data name="StartCarousel" xml:space="preserve"><value>Auto Carousel</value></data>
   <data name="PauseCarousel" xml:space="preserve"><value>Pause Carousel</value></data>
+  <data name="SaveToCalendar" xml:space="preserve"><value>Save to Google Calendar</value></data>
+  <data name="CalendarDetailsFormat" xml:space="preserve"><value>Forecast: {0} | High: {1:F1}°C | Low: {2:F1}°C | Rain: {3}%</value></data>
 </root>

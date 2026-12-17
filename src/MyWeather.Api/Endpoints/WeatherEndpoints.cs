@@ -9,7 +9,8 @@ public static class WeatherEndpoints
     public static IEndpointRouteBuilder MapWeatherEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/weather")
-            .WithTags("Weather");
+            .WithTags("Weather")
+            .RequireRateLimiting("api");
 
         group.MapGet("/forecast", GetWeeklyForecastAsync)
             .WithName("GetWeeklyForecast")
