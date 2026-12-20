@@ -1,0 +1,259 @@
+:root {
+  --mw-bg: #f1f5f9;
+  --mw-surface: #ffffff;
+  --mw-border: #e2e8f0;
+  --mw-text: #0f172a;
+  --mw-muted: #64748b;
+  --mw-accent: #0284c7;
+  --mw-accent-hover: #0369a1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--mw-bg);
+  color: var(--mw-text);
+}
+
+.mw-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.mw-main {
+  flex: 1;
+  padding: 1.25rem 0;
+}
+
+.mw-container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.mw-card {
+  background: var(--mw-surface);
+  border: 1px solid var(--mw-border);
+  border-radius: 1rem;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.p-2 {
+  padding: 0.5rem;
+}
+
+.p-3 {
+  padding: 1rem;
+}
+
+.p-4 {
+  padding: 1.5rem;
+}
+
+.mb-3 {
+  margin-bottom: 1rem;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-muted {
+  color: var(--mw-muted);
+}
+
+.top-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 991px) {
+  .top-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
+.page-title {
+  margin: 0 0 0.2rem 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.page-subtitle {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--mw-muted);
+}
+
+.search-wrapper {
+  position: relative;
+}
+
+.search-group {
+  display: flex;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  border-radius: 999px;
+}
+
+.search-input {
+  flex: 1;
+  border: 1px solid var(--mw-border);
+  border-right: none;
+  border-radius: 999px 0 0 999px;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.92rem;
+  background: var(--mw-surface);
+  color: var(--mw-text);
+  outline: none;
+}
+
+.search-input:focus {
+  border-color: var(--mw-accent);
+}
+
+.search-btn {
+  border: 1px solid var(--mw-accent);
+  background: var(--mw-accent);
+  color: #ffffff;
+  border-radius: 0 999px 999px 0;
+  padding: 0.55rem 1.25rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.search-btn:hover:not(:disabled) {
+  background: var(--mw-accent-hover);
+}
+
+.search-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 0.4rem;
+  background: var(--mw-surface);
+  border: 1px solid var(--mw-border);
+  border-radius: 0.85rem;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12);
+  overflow: hidden;
+  z-index: 1050;
+}
+
+.dropdown-item {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid var(--mw-border);
+  background: transparent;
+  padding: 0.65rem 0.9rem;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.dropdown-item:hover {
+  background: #f8fafc;
+}
+
+.city-name {
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.place-badge {
+  font-size: 0.72rem;
+  background: #f1f5f9;
+  border: 1px solid var(--mw-border);
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  margin-left: 0.45rem;
+}
+
+.city-coords {
+  color: var(--mw-muted);
+  white-space: nowrap;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 991px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.location-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.location-title {
+  margin: 0 0 0.35rem 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.mw-location-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--mw-muted);
+  background: #e2e8f0;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+}
+
+.alert-warning {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  border-radius: 0.75rem;
+  padding: 0.65rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.88rem;
+}
+
+.spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid #cbd5e1;
+  border-top-color: var(--mw-accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
