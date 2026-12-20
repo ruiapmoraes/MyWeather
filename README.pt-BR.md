@@ -25,8 +25,9 @@ Aplicação web de portfólio que exibe a projeção da temperatura para **7 dia
 ├── MyWeather.slnx
 ├── docs/images/             # Capturas de tela para documentação
 ├── src/
-│   ├── MyWeather.Api/       # Minimal API (.NET 11) + Open-Meteo / Nominatim + Cache + OpenAPI
-│   └── MyWeather.Web/       # Blazor Web App + Leaflet Map + Gráfico SVG de 7 dias
+│   ├── MyWeather.Api/       # Minimal API (.NET 11) + Open-Meteo / Nominatim + Cache + OpenAPI + CORS
+│   ├── MyWeather.Web/       # Blazor Web App + Leaflet Map + Gráfico SVG de 7 dias
+│   └── MyWeather.Vue/       # Vue 3 + TypeScript + Pinia + Leaflet SPA
 └── tests/
     └── MyWeather.Api.Tests/ # Testes unitários com xUnit e HttpMessageHandler mockado
 ```
@@ -39,10 +40,17 @@ Aplicação web de portfólio que exibe a projeção da temperatura para **7 dia
    ```
    - OpenAPI spec em desenvolvimento: `http://localhost:5106/openapi/v1.json`
 
-2. Em outro terminal, inicie o **Blazor Web App** (porta `5235`):
-   ```bash
-   dotnet run --project src/MyWeather.Web
-   ```
+2. Escolha o frontend (ou rode os dois ao mesmo tempo):
+   - **Blazor Web App** (porta `5235`):
+     ```bash
+     dotnet run --project src/MyWeather.Web
+     ```
+   - **Vue 3 + Pinia SPA** (porta `5173`):
+     ```bash
+     cd src/MyWeather.Vue
+     npm install
+     npm run dev
+     ```
 
 3. Execute os **testes**:
    ```bash
